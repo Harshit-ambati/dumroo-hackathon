@@ -2,6 +2,8 @@
 
 Start with the official data loaded. The test replay builds its own temporary data and can run from the same dashboard.
 
+The [56-second captioned recording](demo.mp4) shows the same study result, ingestion totals, and guardrail outcomes using the verified run.
+
 | Time | Show | Say |
 | --- | --- | --- |
 | 0:00 | Research question with the **Organizer dataset** label and a result of **66** | “Sixty-six distinct patients meet the study. Diagnosis can happen at any time. Age is calculated at the earliest metformin start, and HbA1c must exceed 5.7 percent on a later calendar day.” |

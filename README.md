@@ -66,6 +66,7 @@ A cohort below 10 returns `{"status":"suppressed","count":null,"minimum":10}`. N
 ## Hand-in materials
 
 - [One-page design, limits, and AI log](submission/one-page.pdf)
-- [Short demo walkthrough](submission/demo.md)
+- [56-second captioned demo](submission/demo.mp4)
+- [Live demo walkthrough](submission/demo.md)
 
 Dataset credit goes to MITRE's [Coherent Data Set](https://registry.opendata.aws/synthea-coherent-data/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the original CSVs, raw ZIP, generated SQLite store and keys local.
