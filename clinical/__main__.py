@@ -4,6 +4,7 @@ import json
 import sqlite3
 from pathlib import Path
 
+from .evaluations import evaluate_sample
 from .fixtures import write_fixture
 from .independent import raw_study_count
 from .pipeline import build, local_key
@@ -27,6 +28,7 @@ def main():
     verify.add_argument("--data", type=Path, help="Optionally cross-check against the original CSV folder")
     verify.add_argument("--metformin-code", action="append", help="Profiled RxNorm code. Repeat for multiple products")
     commands.add_parser("quality", help="Print the aggregate data quality report")
+    commands.add_parser("eval", help="Replay the fixture-based correctness and privacy checks")
     args = parser.parse_args()
     if args.command == "verify" and bool(args.data) != bool(args.metformin_code):
         parser.error("Supply --data and --metformin-code together for the source CSV cross-check.")
@@ -38,6 +40,11 @@ def main():
             print("Store built. Run 'python -m clinical verify' to validate its research result.")
         elif args.command == "serve":
             serve(args.db, args.port)
+        elif args.command == "eval":
+            result = evaluate_sample()
+            print(json.dumps(result, indent=2))
+            if result["status"] != "passed":
+                parser.exit(1)
         else:
             with open_store(args.db) as db:
                 if args.command == "quality":

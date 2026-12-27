@@ -3,6 +3,7 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .evaluations import evaluate_sample
 from .queries import InvalidFilter, cohort_result, open_store, quality_report, result_for, store_info, study_count
 
 
@@ -59,6 +60,12 @@ def handler_for(database):
                     return
             if self.path in READS:
                 self.run_query(READS[self.path])
+                return
+            if self.path == "/api/evaluations":
+                try:
+                    self.json_response(200, evaluate_sample())
+                except (OSError, sqlite3.Error, ValueError):
+                    self.json_response(500, {"error": "The isolated evaluation run could not complete."})
                 return
             self.json_response(404, {"error": "Page or endpoint not found."})
 

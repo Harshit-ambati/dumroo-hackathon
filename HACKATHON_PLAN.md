@@ -7,7 +7,7 @@ The submission deadline is **Monday, December 28, 2026 at 7:00 p.m. IST**. Aim t
 | IST | Work | Exit condition |
 | --- | --- | --- |
 | Sun 9:30–10:15 p.m. | Download the linked ZIP, confirm the submission workflow, inspect CSV headers and profile dates, units, blank values, duplicates, and metformin descriptions. | The four files are available locally, their row counts are checked against the brief, and the initial normalization rules come from the data. |
-| Sun 10:15 p.m.–Mon 12:45 a.m. | Build a Python CLI and DuckDB store. Ingest all four files, normalize values, pseudonymize patients, and produce the rejection ledger and rule totals. | One command accepts a data folder. All input rows reconcile to accepted or rejected rows in each file. |
+| Sun 10:15 p.m.–Mon 12:45 a.m. | Build a Python CLI and SQLite store. Ingest all four files, normalize values, pseudonymize patients, and produce the rejection ledger and rule totals. | One command accepts a data folder. All input rows reconcile to accepted or rejected rows in each file. |
 | Mon 12:45–1:15 a.m. | Run the pipeline on the full dataset and execute the challenge query. | Record the first computed result, runtime, and unresolved data issues. |
 | Mon 8:30–11:00 a.m. | Independently verify the official result and finish the aggregate API. | Both query implementations agree on the official data, and the API supports diagnosis, lab, and drug filters with count suppression. |
 | Mon 11:00 a.m.–1:00 p.m. | Run bad-input tests, check query boundaries and outputs, and fix defects. | Demonstrate four bad inputs, validate behavior at 9 and 10 patients, and verify that exported files contain no source identifiers. |

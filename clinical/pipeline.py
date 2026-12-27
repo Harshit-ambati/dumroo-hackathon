@@ -21,11 +21,14 @@ HB_A1C = "4548-4"
 TYPE_2_DIABETES = "44054006"
 INTEGER_CODE = re.compile(r"[0-9]{1,18}")
 LOINC_CODE = re.compile(r"[0-9]{1,8}-[0-9]")
-SAFE_UNIT = re.compile(r"[a-zA-Z0-9%./^*{}()\[\]_+\- µ°]{1,32}")
+SOURCE_ONLY_MEASURES = {"QALY", "DALY", "QOLS"}
+CANONICAL_LAB_UNITS = {HB_A1C: "%", "33914-3": "mL/min/{1.73_m2}", "10834-0": "g/L"}
+SAFE_UNIT = re.compile(r"[a-zA-Z0-9%./^*{}()\[\]_+#\- µ°]{1,32}")
 DATE_PREFIX = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 DRUG_WORDS = re.compile(r"[a-z][a-z0-9]*(?:[-'][a-z0-9]+)*")
-STRENGTH = re.compile(r"(?=\b[0-9]+(?:\.[0-9]+)?[ ]*(?:mg|mcg|g|ml|units?|%)\b)")
+STRENGTH = re.compile(r"\b[0-9]+(?:\.[0-9]+)?\s*(?:(?:mg|mcg|g|ml|unt|units?|meq|mmol|iu)\b|%)")
+PACKAGE_PREFIX = re.compile(r"^\s*\d+(?:\.\d+)?\s*(?:hr|days?|hours?|ml|actuat)\b\s*")
 FORM = re.compile(r"\b(?:oral|injectable|injection|tablet|capsule|solution|suspension|prefilled|extended|delayed|cream|ointment|patch|inhalation|metered|auto-injector|powder|syrup|film|gel|spray|vial)\b.*")
 
 
@@ -120,12 +123,13 @@ def decimal_text(value):
 
 def ingredient_name(description):
     text = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", description.casefold())
-    text = re.sub(r"^\s*\d+\s*(?:hr|day|hour)s?\b\s*", "", text)
+    if re.search(r"\bday pack\s*$", text) and not STRENGTH.search(text):
+        return ""
     ingredients = []
     for part in text.split(" / "):
-        stem = FORM.sub("", STRENGTH.split(part, maxsplit=1)[0])
+        stem = FORM.sub("", STRENGTH.split(PACKAGE_PREFIX.sub("", part), maxsplit=1)[0])
         words = DRUG_WORDS.findall(stem)
-        while words and words[-1] in {"hydrochloride", "hcl", "sodium", "potassium"}:
+        while words and words[-1] in {"hydrochloride", "hydrocholoride", "hcl", "sodium", "potassium"}:
             words.pop()
         if words:
             ingredients.append(" ".join(words))
@@ -179,9 +183,13 @@ def normalize(file, row, source_row, key, patients, rules):
         raw_encounter = row.get("ENCOUNTER", "")
         encounter = token(key, "encounter", raw_encounter) if raw_encounter else ""
         code = required(row, "CODE", "missing_clinical_code")
-        pattern = LOINC_CODE if file == "observations" else INTEGER_CODE
-        if not pattern.fullmatch(code):
+        source_only = file == "observations" and (code in SOURCE_ONLY_MEASURES or INTEGER_CODE.fullmatch(code))
+        if file == "observations" and not (LOINC_CODE.fullmatch(code) or source_only):
             raise RejectedRow("invalid_clinical_code")
+        if file != "observations" and not INTEGER_CODE.fullmatch(code):
+            raise RejectedRow("invalid_clinical_code")
+        if source_only:
+            applied.add("non_loinc_observation_preserved")
         if file in {"conditions", "medications"}:
             start, stop = get_date("START"), get_date("STOP", optional=True)
             if stop and stop[:10] < start[:10]:
@@ -207,6 +215,12 @@ def normalize(file, row, source_row, key, patients, rules):
                 raise RejectedRow("unexpected_lab_unit")
             if code == HB_A1C or value_type in {"numeric", "number"}:
                 number = decimal_text(raw_value)
+                if code == "10834-0" and unit == "g/dL":
+                    with localcontext() as context:
+                        context.prec = 64
+                        number = str(Decimal(number).scaleb(1).normalize())
+                    unit = "g/L"
+                    applied.add("lab_unit_converted")
                 result = (source_row, patient, at, code, number, "numeric", unit, encounter, "", number)
             else:
                 coded = raw_value if INTEGER_CODE.fullmatch(raw_value) and value_type == "coded" else ""
@@ -272,7 +286,9 @@ def enforce_lab_units(db):
             ) AS preference FROM unit_counts
         )
         SELECT code, unit FROM ranked WHERE preference = 1;
-        INSERT OR IGNORE INTO lab_units VALUES ('4548-4', '%');
+    """)
+    db.executemany("INSERT OR REPLACE INTO lab_units VALUES (?, ?)", CANONICAL_LAB_UNITS.items())
+    db.executescript("""
         INSERT INTO rejected_rows
         SELECT 'observations', o.source_row, 'unexpected_lab_unit'
         FROM observations o JOIN lab_units u ON u.code = o.code

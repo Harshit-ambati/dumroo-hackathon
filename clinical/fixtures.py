@@ -40,6 +40,11 @@ def write_fixture(folder, include_bad_inputs=True):
             ("2024-31-30", "fixture-patient-14", "", "4548-4", "HbA1c", "8.2", "%", "numeric"),
             ("2024-02-10", "fixture-unknown", "", "4548-4", "HbA1c", "9.4", "%", "numeric"),
         ])
+    labs.extend([
+        ("2024-02-06", "fixture-patient-01", "", "QALY", "Derived score", "1", "a", "numeric"),
+        ("2024-02-07", "fixture-patient-01", "", "10834-0", "Fixture concentration", "5.2", "g/dL", "numeric"),
+        ("2024-02-08", "fixture-patient-01", "", "85352-3", "Fixture measure", "2", "{#}", "numeric"),
+    ])
     headings = {
         "patients": ("Id", "BIRTHDATE", "DEATHDATE", "FIRST", "LAST", "ADDRESS"),
         "conditions": ("START", "STOP", "PATIENT", "ENCOUNTER", "CODE", "DESCRIPTION"),

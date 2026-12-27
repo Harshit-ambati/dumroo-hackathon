@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore clinical cohorts using private aggregate counts.">
+  <title>Cohort Lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar">
+      <a class="brand" href="#study" aria-label="Cohort Lab home"><span class="brand-mark" aria-hidden="true"></span><span>Cohort Lab</span></a>
+      <nav aria-label="Workspace">
+        <a href="#study" data-view="study" aria-current="page"><span class="nav-icon" aria-hidden="true">◈</span> Research question</a>
+        <a href="#builder" data-view="builder"><span class="nav-icon" aria-hidden="true">⊞</span> Cohort builder</a>
+        <a href="#quality" data-view="quality"><span class="nav-icon" aria-hidden="true">▤</span> Data quality</a>
+        <a href="#privacy" data-view="privacy"><span class="nav-icon" aria-hidden="true">◇</span> Privacy controls</a>
+      </nav>
+      <div class="sidebar-bottom"><span class="connection-dot" aria-hidden="true"></span> Local research workspace</div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <span id="breadcrumb">Research question</span>
+        <span id="dataset-status" class="dataset-status" role="status"><span class="dataset-dot"></span><span id="dataset-label">Checking dataset</span></span>
+      </header>
+
+      <div class="content">
+        <section class="view" id="study-view" aria-labelledby="study-title">
+          <div class="page-heading">
+            <h1 id="study-title" tabindex="-1">Metformin and HbA1c</h1>
+            <p>Measure elevated HbA1c after first metformin use in adults with type 2 diabetes.</p>
+          </div>
+
+          <section class="study-hero" aria-labelledby="question-title">
+            <div class="hero-pattern" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="study-copy">
+              <p class="eyebrow">Dumroo Hackathon study</p>
+              <h2 id="question-title">How many patients had HbA1c above 5.7% after starting metformin?</h2>
+              <p>Adults at first prescription, with a type 2 diabetes diagnosis at any time.</p>
+              <button id="run-study" type="button" class="button button-light">Run study <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="study-result" aria-live="polite">
+              <span class="study-result-label">Matching patients</span>
+              <strong id="study-count">…</strong>
+              <span id="study-result-note">Running the study</span>
+            </div>
+          </section>
+
+          <div class="study-grid">
+            <section class="panel" aria-labelledby="definition-title">
+              <div class="panel-heading"><h2 id="definition-title">Cohort definition</h2></div>
+              <ol class="definition-list">
+                <li><span class="definition-mark" aria-hidden="true"></span><div><strong>Type 2 diabetes</strong><small>SNOMED 44054006 · Diagnosis at any time</small></div></li>
+                <li><span class="definition-mark" aria-hidden="true"></span><div><strong>First metformin prescription</strong><small>Earliest recorded start date</small></div></li>
+                <li><span class="definition-mark" aria-hidden="true"></span><div><strong>Age 18 or older at start</strong><small>Age calculated on that calendar day</small></div></li>
+                <li><span class="definition-mark" aria-hidden="true"></span><div><strong>HbA1c above 5.7%</strong><small>LOINC 4548-4 · On a later calendar day</small></div></li>
+              </ol>
+            </section>
+            <section class="panel" aria-labelledby="health-title">
+              <div class="panel-heading panel-heading-link"><h2 id="health-title">Data at a glance</h2><a href="#quality">See data quality <span aria-hidden="true">↗</span></a></div>
+              <div class="overview-totals" id="overview-totals"><p class="muted">Loading ingest totals…</p></div>
+              <ul class="dataset-list" id="overview-files" aria-label="Accepted records by file"></ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="builder-view" aria-labelledby="builder-title" hidden>
+          <div class="page-heading"><h1 id="builder-title" tabindex="-1">Cohort builder</h1><p>Count distinct patients who match all selected clinical criteria.</p></div>
+          <div class="builder-grid">
+            <section class="panel form-panel" aria-labelledby="filters-title">
+              <div class="panel-heading"><h2 id="filters-title">Clinical filters</h2></div>
+              <form id="cohort-form">
+                <fieldset>
+                  <legend>Diagnosis and medication</legend>
+                  <div class="form-grid">
+                    <label>Diagnosis code <span>SNOMED</span><input name="diagnosis_code" placeholder="e.g. 44054006" maxlength="18" inputmode="numeric" pattern="[0-9]{1,18}"></label>
+                    <label>Medication code <span>RxNorm</span><input name="drug_code" placeholder="e.g. 860975" maxlength="18" inputmode="numeric" pattern="[0-9]{1,18}"></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Numeric laboratory result</legend>
+                  <div class="form-grid lab-fields">
+                    <label>Lab code <span>LOINC</span><input name="lab_code" placeholder="e.g. 4548-4" maxlength="10" pattern="[0-9]{1,8}-[0-9]"></label>
+                    <label>Comparison<select name="operator"><option value="gt">Above</option><option value="gte">At least</option><option value="lt">Below</option><option value="lte">At most</option><option value="eq">Equals</option></select></label>
+                    <label>Value<input name="threshold" placeholder="e.g. 5.7" inputmode="decimal" maxlength="64"></label>
+                  </div>
+                  <p class="form-note">Lab values use the dataset’s canonical unit for the selected code. HbA1c uses %.</p>
+                </fieldset>
+                <div class="form-actions"><button type="submit" class="button button-primary">Run cohort <span aria-hidden="true">→</span></button><button type="reset" class="button button-quiet">Clear filters</button></div>
+              </form>
+            </section>
+            <section class="panel cohort-output" aria-labelledby="cohort-result-title" aria-live="polite">
+              <div class="panel-heading"><h2 id="cohort-result-title">Cohort result</h2></div>
+              <div class="cohort-output-body"><strong id="cohort-count">—</strong><span id="cohort-label">Select filters and run a count.</span></div>
+              <p class="cohort-output-footer">Counts below 10 patients are suppressed.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="quality-view" aria-labelledby="quality-title" hidden>
+          <div class="page-heading"><h1 id="quality-title" tabindex="-1">Data quality</h1><p>Track what entered the store and what each validation rule changed or rejected.</p></div>
+          <section class="panel table-panel" aria-labelledby="file-title"><div class="panel-heading"><h2 id="file-title">Ingestion totals</h2></div><div class="table-scroll" id="quality-files"></div></section>
+          <div class="quality-grid">
+            <section class="panel table-panel" aria-labelledby="rejection-title"><div class="panel-heading"><h2 id="rejection-title">Rejected and removed rows</h2></div><div class="table-scroll" id="quality-rejections"></div></section>
+            <section class="panel table-panel" aria-labelledby="rules-title"><div class="panel-heading"><h2 id="rules-title">Normalization rules</h2></div><div class="table-scroll" id="quality-rules"></div></section>
+          </div>
+        </section>
+
+        <section class="view" id="privacy-view" aria-labelledby="privacy-title" hidden>
+          <div class="page-heading"><h1 id="privacy-title" tabindex="-1">Privacy controls</h1><p>Explore how the workspace limits what a research query can reveal.</p></div>
+          <div class="privacy-grid">
+            <section class="panel policy-card"><div class="panel-heading"><h2>Aggregate counts</h2></div><p>The API accepts clinical codes and numeric comparisons. It returns a distinct patient count with a minimum release size of 10.</p><a href="#builder">Open cohort builder <span aria-hidden="true">↗</span></a></section>
+            <section class="panel policy-card"><div class="panel-heading"><h2>Private joins</h2></div><p>A local key creates the same pseudonym for each patient across all four files. Names, addresses, source identifiers and observation free text are excluded from query responses.</p></section>
+            <section class="panel policy-card"><div class="panel-heading"><h2>Repeated queries</h2></div><p>Comparing overlapping cohorts can reveal membership even when each result reaches 10. A shared deployment would need authenticated query history and review of overlapping releases.</p></section>
+          </div>
+          <section class="panel privacy-demo" aria-labelledby="privacy-demo-title">
+            <div class="panel-heading"><h2 id="privacy-demo-title">Try the release rule</h2></div>
+            <p>Run a small-cohort query to see what the API returns when a group falls below 10.</p>
+            <button type="button" class="button button-primary" id="run-privacy">Run suppression check <span aria-hidden="true">→</span></button>
+            <p id="privacy-result" role="status"></p>
+          </section>
+          <section class="panel privacy-demo" aria-labelledby="eval-title">
+            <div class="panel-heading"><h2 id="eval-title">Evaluate the guardrails</h2></div>
+            <p>Replay bad inputs and check the release boundary on a temporary fixture dataset.</p>
+            <button type="button" class="button button-primary" id="run-eval">Run evaluations <span aria-hidden="true">→</span></button>
+            <p id="eval-result" class="eval-result" role="status"></p>
+            <ul id="eval-cases" class="eval-cases" aria-label="Evaluation results" hidden></ul>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
