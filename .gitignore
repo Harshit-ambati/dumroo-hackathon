@@ -1,0 +1,12 @@
+.local/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.csv
+*.zip
+*.sqlite*
+*.db*
+*.key
+*.mp4
+coherent-clinical-data-csv/
