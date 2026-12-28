@@ -23,6 +23,6 @@ The source establishes the rule for this archive only. A new folder could contai
 - The full observations file contains **1,372,101 numeric** and **108,308 text** rows. Frequent codes include `72514-3`, `8462-4`, and `8480-6`. `QALY`, `DALY`, `QOLS`, and numeric code `29303009` also occur, so a LOINC-format check alone would discard valid source code formats.
 - Units include `mg/dL`, `mmol/L`, `mm[Hg]`, `{score}`, `%`, and blank. Code `33914-3` appears with both `mL/min/{1.73_m2}` and `mL/min`. The profile establishes their presence. It does not establish a conversion between them.
 
-## Deferred to implementation
+## Cohort definition for the query phase
 
-Implement a terminal-only Python and DuckDB pipeline with a FastAPI aggregate API. For the official question, count distinct patients with SNOMED `44054006` on any diagnosis date, an age of at least 18 at their earliest qualifying metformin `START`, and at least one `4548-4` result in `%` strictly above `5.7` on a strictly later calendar day. No cohort query was run during this preparation phase. Duplicate rules, non-HbA1c unit handling, and alternate-folder product mappings still need to be specified and tested.
+For the official question, count distinct patients with SNOMED `44054006` on any diagnosis date, an age of at least 18 at their earliest qualifying metformin `START`, and at least one `4548-4` result in `%` strictly above `5.7` on a strictly later calendar day. No cohort query was run during preparation or ingestion. See the [ingestion rules](README.md#acceptance-rules) for duplicates, optional dates, and lab units. Other metformin products still require review before being added to the mapping.
