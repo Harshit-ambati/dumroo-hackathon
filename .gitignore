@@ -1,0 +1,37 @@
+# Raw source data and local work directories
+/data/
+/coherent-clinical-data-csv/
+/.local/
+/artifacts/
+/output/
+*.csv
+*.csv.gz
+*.zip
+
+# Generated databases and journals
+*.duckdb
+*.duckdb.*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Runtime logs and secrets
+/logs/
+*.log
+*.log.*
+/secrets/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
