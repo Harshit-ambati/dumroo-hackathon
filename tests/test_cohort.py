@@ -88,7 +88,7 @@ class CohortTests(unittest.TestCase):
             db.execute("DELETE FROM conditions WHERE patient_id = (SELECT MIN(patient_id) FROM conditions)")
         response = self.run_query(database)
         self.assertEqual(response.returncode, 0, response.stderr)
-        suppressed = {"status": "suppressed", "count": None, "minimum_release_size": 10, "verification": "passed"}
+        suppressed = {"status": "suppressed", "count": None, "minimum_release_size": 10}
         self.assertEqual(json.loads(response.stdout), suppressed)
         with duckdb.connect(str(database)) as db:
             db.execute("UPDATE medications SET generic_name = NULL")

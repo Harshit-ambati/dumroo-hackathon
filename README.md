@@ -2,7 +2,7 @@
 
 ## Run ingestion
 
-Use Python 3.11 or newer. From the repository root, install the pinned DuckDB dependency and run the CLI against the folder containing the four organizer CSVs.
+Use Python 3.11 or newer. From the repository root, install the dependencies and run the CLI against the folder containing the four organizer CSVs.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -57,3 +57,35 @@ python -m clinical_ingest.cohort --db .local/official.duckdb
 The command opens DuckDB read-only. The study SQL groups metformin prescriptions by patient before filtering on age and labs. Its independent SQL check starts with HbA1c observations, uses an anti-join to rule out earlier prescriptions, and intersects the result with patients having diagnosis `44054006` on any date. The check uses the observed RxNorm code `860975`. Both use exact comparison to `5.7` and require a strictly later stored calendar day. A February 29 birth reaches the age threshold on March 1 when the birthday year is not a leap year.
 
 If the counts agree, the CLI releases only counts of at least 10. Smaller cohorts return a suppression status and a null count. A disagreement exits with an error without publishing either result. The fixture tests exercise the study boundaries, release boundary, and disagreement behavior independently of the organizer data.
+
+## Aggregate API terminal demo
+
+Start the local read-only service in one terminal.
+
+```sh
+python -m clinical_ingest.api --db .local/official.duckdb --port 8765
+```
+
+In a second PowerShell terminal, run the official study and a reusable count of patients with a type 2 diabetes diagnosis on any date.
+
+```powershell
+curl.exe --silent --show-error --fail http://127.0.0.1:8765/v1/study
+Set-Content -LiteralPath '.local/diagnosis-query.json' -Encoding ascii -Value '{"diagnosis_code":"44054006"}'
+curl.exe --silent --show-error --fail --json '@.local/diagnosis-query.json' http://127.0.0.1:8765/v1/cohorts/count
+```
+
+`POST /v1/cohorts/count` requires at least one of these JSON fields. Each filter matches a clinical event independently. Multiple filters are combined with AND at the patient level.
+
+| Field | Accepted values |
+| --- | --- |
+| `diagnosis_code` | Exact SNOMED code as a digit string |
+| `drug_code` | Exact RxNorm code as a digit string |
+| `lab` | Object with `code` (LOINC), `unit` (exact canonical unit label or `null` for a unitless test), `operator` (`gt`, `gte`, `eq`, `lte`, `lt`), and `threshold` (a plain decimal string with up to 18 integer digits and 20 decimal places) |
+
+For example, `{"lab":{"code":"4548-4","unit":"%","operator":"gt","threshold":"5.7"}}` counts distinct patients with an HbA1c above 5.7%, regardless of treatment timing. A recognized unit label that differs from the stored unit produces no matches. Refer to the [lab normalization rules](#medications-and-labs) when constructing filters. Query strings and fields outside the schema are rejected. Filter values are bound parameters. Comparison operators come from a fixed allowlist.
+
+Both endpoints and the terminal cohort command use the same suppression response below the release threshold: `{"status":"suppressed","count":null,"minimum_release_size":10}`. The API returns generic validation and database errors and disables request access logging. The service binds to localhost.
+
+## Privacy design note
+
+Repeated overlapping queries can reveal membership even if every released result meets the threshold. A requester who knows how two cohorts differ can compare their counts to infer whether someone belongs to a cohort. The local prototype enforces the required per-query suppression rule. In a shared deployment, authenticate requesters, track releases across accounts and dataset versions, canonicalize equivalent filters, and rate-limit and review overlapping or complementary releases. For broad interactive access, use a formally budgeted disclosure mechanism such as differential privacy and review it before deployment.

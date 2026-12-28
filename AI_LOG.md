@@ -21,3 +21,10 @@
 - **Chose birthday-based age arithmetic** for the primary query and a birth-date cutoff for the reference query. The leap-day fixture checks that age reaches 18 on March 1 in a non-leap birthday year. The reference verifies the official RxNorm product independently of the primary query's normalized drug name.
 - **Fixture verification passed.** Both SQL formulations matched the hand tally of 10. Adding the excluded cases did not alter that result. Release suppression and an injected SQL disagreement were also tested. The injected disagreement exited without reporting either count.
 - **Official dataset verification passed.** `python -m clinical_ingest.cohort --db .local/official.duckdb` returned 66 after both SQL formulations agreed. No patient-level output was produced. The full test suite passed.
+
+## Aggregate API phase
+
+- **Used AI for** the FastAPI endpoints, request schema, parameterized aggregate filters, privacy tests, curl instructions, and written analysis of overlapping queries.
+- **Changed the shared release response** so the terminal query and both API paths return the same body for every suppressed cohort. Invalid requests return a fixed message because the framework's default validation response can include submitted input. Disabled default trailing-slash redirects to keep query strings out of `Location` headers. The localhost runner disables access logging.
+- **Verified on fixtures** that counts of 0 and 9 have identical status, body, and headers, a count of 10 is released, and invalid filters, a verification failure, and requests containing an identifier sentinel do not echo counts or identifiers.
+- **Verified with curl on the official database** that the verified study returned 66 and the diagnosis-only SNOMED `44054006` query returned 382. An invalid identifier query returned HTTP 422 without echoing the sentinel. The captured server output and error logs were empty.

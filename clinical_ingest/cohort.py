@@ -59,17 +59,23 @@ class VerificationError(RuntimeError):
     """The study and reference counts disagree."""
 
 
+def release_count(count):
+    return {
+        "status": "released" if count >= MIN_RELEASE else "suppressed",
+        "count": count if count >= MIN_RELEASE else None,
+        "minimum_release_size": MIN_RELEASE,
+    }
+
+
 def verified_study(db):
     count = db.execute(STUDY_SQL).fetchone()[0]
     reference_count = db.execute(REFERENCE_SQL).fetchone()[0]
     if count != reference_count:
         raise VerificationError("The two SQL calculations disagree.")
-    return {
-        "status": "released" if count >= MIN_RELEASE else "suppressed",
-        "count": count if count >= MIN_RELEASE else None,
-        "minimum_release_size": MIN_RELEASE,
-        "verification": "passed",
-    }
+    result = release_count(count)
+    if result["status"] == "released":
+        result["verification"] = "passed"
+    return result
 
 
 def main():
