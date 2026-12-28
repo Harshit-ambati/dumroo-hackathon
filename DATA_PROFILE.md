@@ -25,4 +25,4 @@ The source establishes the rule for this archive only. A new folder could contai
 
 ## Cohort definition for the query phase
 
-For the official question, count distinct patients with SNOMED `44054006` on any diagnosis date, an age of at least 18 at their earliest qualifying metformin `START`, and at least one `4548-4` result in `%` strictly above `5.7` on a strictly later calendar day. No cohort query was run during preparation or ingestion. See the [ingestion rules](README.md#acceptance-rules) for duplicates, optional dates, and lab units. Other metformin products still require review before being added to the mapping.
+For the official question, count distinct patients with SNOMED `44054006` on any diagnosis date, an age of at least 18 at their earliest qualifying metformin `START`, and at least one `4548-4` result in `%` strictly above `5.7` on a strictly later calendar day. See the [ingestion rules](README.md#acceptance-rules) for duplicates, optional dates, and lab units and the [cohort command](README.md#run-the-official-cohort-query) for query verification. Other metformin products still require review before being added to the mapping.

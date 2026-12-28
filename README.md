@@ -45,3 +45,15 @@ python -m unittest discover -s tests -v
 ```
 
 See [the official data profile](DATA_PROFILE.md) and [the AI log](AI_LOG.md).
+
+## Run the official cohort query
+
+Pass the cleaned database built from the organizer CSVs.
+
+```sh
+python -m clinical_ingest.cohort --db .local/official.duckdb
+```
+
+The command opens DuckDB read-only. The study SQL groups metformin prescriptions by patient before filtering on age and labs. Its independent SQL check starts with HbA1c observations, uses an anti-join to rule out earlier prescriptions, and intersects the result with patients having diagnosis `44054006` on any date. The check uses the observed RxNorm code `860975`. Both use exact comparison to `5.7` and require a strictly later stored calendar day. A February 29 birth reaches the age threshold on March 1 when the birthday year is not a leap year.
+
+If the counts agree, the CLI releases only counts of at least 10. Smaller cohorts return a suppression status and a null count. A disagreement exits with an error without publishing either result. The fixture tests exercise the study boundaries, release boundary, and disagreement behavior independently of the organizer data.

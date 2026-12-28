@@ -14,3 +14,10 @@
 - **Corrected** the original atomic key creation, which tried to hard-link the key on Windows and failed under the workspace sandbox. Windows now uses an atomic rename that cannot overwrite an existing key.
 - **Verified on a synthetic fixture** that record counts reconcile, exact duplicates are removed without merging separate same-day events, the same key gives reproducible tables, and malformed input leaves a good database byte-for-byte intact. Checked the fixture database and CLI output for raw identifier and free-text sentinel values.
 - **Verified on the official archive** using `python -m clinical_ingest --input .local/source/coherent-clinical-data-csv --output .local/official.duckdb` twice. The 1,891,032 input rows reconciled to 1,875,113 accepted and 15,919 removed. The removed rows were observations with duplicate records or unsupported units. Both runs matched across all eight published tables using multiset comparisons. Checked relational integrity, approved columns, key formats, and byte scans for source UUIDs and sampled direct identifiers. The official data and databases stayed local.
+
+## Cohort query phase
+
+- **Used AI for** implementing the read-only CLI, writing two SQL formulations, building hand-calculated date and threshold fixtures, and documenting the release behavior.
+- **Chose birthday-based age arithmetic** for the primary query and a birth-date cutoff for the reference query. The leap-day fixture checks that age reaches 18 on March 1 in a non-leap birthday year. The reference verifies the official RxNorm product independently of the primary query's normalized drug name.
+- **Fixture verification passed.** Both SQL formulations matched the hand tally of 10. Adding the excluded cases did not alter that result. Release suppression and an injected SQL disagreement were also tested. The injected disagreement exited without reporting either count.
+- **Official dataset verification passed.** `python -m clinical_ingest.cohort --db .local/official.duckdb` returned 66 after both SQL formulations agreed. No patient-level output was produced. The full test suite passed.
