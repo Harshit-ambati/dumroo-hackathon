@@ -28,3 +28,10 @@
 - **Changed the shared release response** so the terminal query and both API paths return the same body for every suppressed cohort. Invalid requests return a fixed message because the framework's default validation response can include submitted input. Disabled default trailing-slash redirects to keep query strings out of `Location` headers. The localhost runner disables access logging.
 - **Verified on fixtures** that counts of 0 and 9 have identical status, body, and headers, a count of 10 is released, and invalid filters, a verification failure, and requests containing an identifier sentinel do not echo counts or identifiers.
 - **Verified with curl on the official database** that the verified study returned 66 and the diagnosis-only SNOMED `44054006` query returned 382. An invalid identifier query returned HTTP 422 without echoing the sentinel. The captured server output and error logs were empty.
+
+## Bad-input demo phase
+
+- **Used AI for** implementing the one-command demo, building schema-matched synthetic cases, extending rejection reason assertions, and writing the judge instructions.
+- **Reused the production CLIs** for ingestion and cohort verification. The demo builds a clean control and separate variants with an impossible date, incompatible HbA1c unit, or unknown patient. Each case reads the recorded ledger and verifies that the valid cohort still matches the control.
+- **Checked privacy** by scanning cleaned database bytes, logical table values, and captured terminal streams for source patient and encounter markers, names, addresses, and free text. API tests also checked successful, suppressed, and invalid responses with a demo fixture, including response headers.
+- **Verified reproducibility** with two runs of `python -m clinical_ingest.demo`. They produced identical output. Each bad input produced exactly one recorded rejection and the remaining cohort count stayed at 10. All 11 tests passed, including date boundaries, duplicates, required and optional values, earliest metformin selection, distinct-patient counting, and suppression.

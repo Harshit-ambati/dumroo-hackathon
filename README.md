@@ -89,3 +89,21 @@ Both endpoints and the terminal cohort command use the same suppression response
 ## Privacy design note
 
 Repeated overlapping queries can reveal membership even if every released result meets the threshold. A requester who knows how two cohorts differ can compare their counts to infer whether someone belongs to a cohort. The local prototype enforces the required per-query suppression rule. In a shared deployment, authenticate requesters, track releases across accounts and dataset versions, canonicalize equivalent filters, and rate-limit and review overlapping or complementary releases. For broad interactive access, use a formally budgeted disclosure mechanism such as differential privacy and review it before deployment.
+
+## Replay the three bad inputs
+
+Run this command from the repository root after installing the dependencies.
+
+```sh
+python -m clinical_ingest.demo
+```
+
+The demo builds a synthetic baseline with 10 qualifying patients, then adds one bad observation to each of three independent copies. It uses the production ingestion and verified cohort commands for all four builds. It checks the actual rejection ledger and shows the rule, recorded reason, rejected source-row total, and remaining cohort result for each case.
+
+| Bad input | Rule | Recorded reason |
+| --- | --- | --- |
+| Impossible date | Validate the written calendar date | `invalid_date` |
+| Unsupported HbA1c unit | Require `%` for numeric HbA1c | `unsupported_lab_unit` |
+| Unknown patient | Require an existing patient reference | `unknown_patient` |
+
+The fixture and working databases live in a temporary directory. The command scans the cleaned tables, database files, and captured terminal streams for fixture identifiers, then prints only safe labels and aggregate results. The full test suite also checks API response bodies and headers using a demo fixture.

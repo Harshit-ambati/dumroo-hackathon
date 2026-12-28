@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
@@ -79,7 +80,10 @@ class IngestTests(unittest.TestCase):
         self.assertEqual(original, self.snapshot())
         self.assertEqual(len({r[0] for table in ("patients", "conditions", "medications", "observations")
                               for r in original[table]}), 1)
-        self.assertEqual(len(original["rejected_rows"]), 7)
+        self.assertEqual(Counter(row[2] for row in original["rejected_rows"]), {
+            "invalid_date": 1, "unknown_patient": 1, "missing_start": 1,
+            "duplicate_row": 1, "unsupported_lab_unit": 1, "ambiguous_lab_unit": 2,
+        })
         with closing(duckdb.connect(str(self.output), read_only=True)) as db:
             self.assertEqual(db.execute("SELECT start_date::VARCHAR, stop_date, generic_name FROM medications").fetchone(),
                              ("2024-01-01", None, "metformin"))
