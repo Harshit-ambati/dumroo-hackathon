@@ -107,3 +107,11 @@ The demo builds a synthetic baseline with 10 qualifying patients, then adds one 
 | Unknown patient | Require an existing patient reference | `unknown_patient` |
 
 The fixture and working databases live in a temporary directory. The command scans the cleaned tables, database files, and captured terminal streams for fixture identifiers, then prints only safe labels and aggregate results. The full test suite also checks API response bodies and headers using a demo fixture.
+
+## Render the judge audit
+
+```sh
+python -m clinical_ingest.audit --db .local/official.duckdb
+```
+
+The read-only report uses the source-file totals and rejection reason ledger already recorded by ingestion. It checks that each input total equals accepted plus removed, that accepted totals match the cleaned tables, and that removed totals match the grouped ledger. File totals are operational row counts. The study section lists the criteria used by the two verification queries and includes the same aggregate response as `GET /v1/study`, including suppression below 10. The report prints only allowlisted filenames and reason codes, totals, and study criteria. It exits without publishing a report if reconciliation or study verification fails.
